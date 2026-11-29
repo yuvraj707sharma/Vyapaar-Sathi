@@ -1,0 +1,17 @@
+# Environment secrets
+.env
+.env.local
+
+# Node / Next.js
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+*.log
+
+# Go build artifacts
+backend/server
+backend/*.exe
+
+# OS
+.DS_Store
+Thumbs.db

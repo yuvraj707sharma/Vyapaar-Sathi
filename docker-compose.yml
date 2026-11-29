@@ -1,0 +1,45 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: vyaparvoice-backend
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    environment:
+      BACKEND_PORT: "8080"
+      VOICE_ENGINE_MODE: "${VOICE_ENGINE_MODE:-hybrid}"
+      WISPR_FLOW_API_KEY: "${WISPR_FLOW_API_KEY:-}"
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      SARVAM_API_KEY: "${SARVAM_API_KEY:-}"
+      MERCHANT_NAME: "${MERCHANT_NAME:-Khandelwal Kirana & Traders}"
+      MERCHANT_GSTIN: "${MERCHANT_GSTIN:-08AABCK4921M1Z7}"
+      MERCHANT_UPI_ID: "${MERCHANT_UPI_ID:-khandelwaltraders@okicici}"
+      MERCHANT_PHONE: "${MERCHANT_PHONE:-919829012345}"
+      MERCHANT_STATE: "${MERCHANT_STATE:-Rajasthan}"
+      MERCHANT_STATE_CODE: "${MERCHANT_STATE_CODE:-08}"
+    healthcheck:
+      test: ["/app/server", "-healthcheck"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: vyaparvoice-frontend
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+      NODE_ENV: "production"
+      BACKEND_URL: "http://backend:8080"
+      NEXT_PUBLIC_APP_NAME: "VyaparVoice"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
